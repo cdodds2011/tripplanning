@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disney World Itinerary Builder</title>
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --accent: #2f7cf6;
+      --accent-dark: #1f5bb8;
+      --text: #1a1a1a;
+      --muted: #5c6470;
+      --border: #e2e6ee;
+      --success: #0f9d58;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 24px 20px 8px;
+      background: linear-gradient(120deg, #fef3c7, #dbeafe);
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      margin-top: 28px;
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e6eefc;
+      color: var(--accent-dark);
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .day-card summary {
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #eef2ff;
+      color: #3c4b82;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-left: 6px;
+    }
+
+    .output {
+      white-space: normal;
+    }
+
+    .output h3 {
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .output ul {
+      margin: 6px 0 12px 18px;
+    }
+
+    .notice {
+      background: #effaf3;
+      border: 1px solid #b8e0c2;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      color: #165f35;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .inline-inputs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .checkbox-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(247, 247, 251, 0.95);
+      padding: 10px 0 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .links a {
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      header,
+      .toolbar,
+      .form-section {
+        display: none;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Disney World Itinerary Builder</h1>
+      <p><strong>Usage (for travel agents):</strong> Fill in trip basics, set daily park/rest plans, and select must-dos. Tap “Generate Itinerary” to build a skimmable, friendly plan with time blocks. Edit the “Notes / Confirmed Times” fields after checking My Disney Experience. Save to your browser for quick reloads or copy a text-ready summary for clients.</p>
+      <p class="muted">Tip: This tool provides suggestions only—availability and showtimes must be verified in the My Disney Experience app.</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card form-section">
+      <h2>Trip Basics</h2>
+      <div class="grid grid-3">
+        <div>
+          <label for="startDate">Start date</label>
+          <input type="date" id="startDate" />
+        </div>
+        <div>
+          <label for="endDate">End date</label>
+          <input type="date" id="endDate" />
+        </div>
+        <div>
+          <label for="pace">Pace preference</label>
+          <select id="pace">
+            <option>Early birds</option>
+            <option selected>Normal</option>
+            <option>Sleep-in</option>
+          </select>
+        </div>
+        <div>
+          <label>Party: # adults</label>
+          <input type="number" id="adults" min="1" value="2" />
+        </div>
+        <div>
+          <label>Party: # kids</label>
+          <input type="number" id="kids" min="0" value="0" />
+        </div>
+        <div>
+          <label>Kid heights (optional, inches)</label>
+          <input type="text" id="kidHeights" placeholder="e.g., 40, 44" />
+        </div>
+        <div>
+          <label for="onsite">On-site resort?</label>
+          <select id="onsite">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div>
+          <label for="earlyEntry">Early Entry?</label>
+          <select id="earlyEntry">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div>
+          <label for="middayBreak">Midday break</label>
+          <select id="middayBreak">
+            <option>Required</option>
+            <option selected>Optional</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div>
+          <label for="thrill">Thrill tolerance</label>
+          <select id="thrill">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div>
+          <label for="characters">Character meets</label>
+          <select id="characters">
+            <option>None</option>
+            <option selected>Some</option>
+            <option>Lots</option>
+          </select>
+        </div>
+        <div>
+          <label for="dining">Dining style</label>
+          <select id="dining">
+            <option>Quick Service</option>
+            <option>Table Service</option>
+            <option selected>Mixed</option>
+          </select>
+        </div>
+        <div>
+          <label for="llMulti">Lightning Lane Multi Pass</label>
+          <select id="llMulti">
+            <option>Yes</option>
+            <option>No</option>
+            <option selected>Not sure</option>
+          </select>
+        </div>
+        <div>
+          <label for="llSingle">Lightning Lane Single Pass</label>
+          <select id="llSingle">
+            <option>Yes</option>
+            <option>No</option>
+            <option selected>Not sure</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-section">
+      <h2>Day Planning</h2>
+      <p class="muted">Choose Park Day vs Rest/Resort Day. For park days, pick a park and must-dos.</p>
+      <div id="dayPlanning"></div>
+    </section>
+
+    <section class="card form-section">
+      <h2>Dining Notes</h2>
+      <label for="dietary">Dietary notes (optional)</label>
+      <textarea id="dietary" placeholder="Allergies, kosher, gluten-free, etc."></textarea>
+    </section>
+
+    <section class="card form-section">
+      <h2>Tools</h2>
+      <div class="btn-row">
+        <button id="generate">Generate Itinerary</button>
+        <button id="copy" class="secondary">Copy Quick Summary</button>
+        <button id="print" class="secondary">Print View</button>
+        <button id="demo" class="secondary">Load Demo Trip</button>
+        <button id="reset" class="ghost">Reset</button>
+        <button id="save" class="secondary">Save to Browser</button>
+        <button id="load" class="secondary">Load Saved</button>
+      </div>
+      <p class="muted">Saved itineraries stay in this browser only.</p>
+    </section>
+
+    <section class="toolbar">
+      <div class="card">
+        <h2>Itinerary Output</h2>
+        <div id="output" class="output"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Official Links</h2>
+      <div class="links">
+        <p><a href="https://disneyworld.disney.go.com/" target="_blank" rel="noopener">Walt Disney World official site</a></p>
+        <p><a href="https://disneyworld.disney.go.com/plan/my-disney-experience/" target="_blank" rel="noopener">My Disney Experience info page</a></p>
+        <p class="notice">In-app info is the source of truth.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PARKS = {
+      "Magic Kingdom": {
+        code: "MK",
+        attractions: [
+          "Seven Dwarfs Mine Train",
+          "Peter Pan's Flight",
+          "Haunted Mansion",
+          "Jungle Cruise",
+          "Pirates of the Caribbean",
+          "Big Thunder Mountain Railroad",
+          "it's a small world",
+          "The Many Adventures of Winnie the Pooh",
+          "Festival of Fantasy Parade",
+          "Happily Ever After fireworks"
+        ],
+        family: [
+          "PeopleMover",
+          "Buzz Lightyear's Space Ranger Spin",
+          "Dumbo the Flying Elephant",
+          "Mickey's PhilharMagic",
+          "Enchanted Tales with Belle"
+        ],
+        thrill: [
+          "TRON Lightcycle / Run",
+          "Space Mountain",
+          "Tiana's Bayou Adventure"
+        ],
+        dining: {
+          breakfast: ["Main Street Bakery", "Crystal Palace", "Sleepy Hollow Refreshments"],
+          lunch: ["Columbia Harbour House", "Pecos Bill", "Cosmic Ray's Starlight Café"],
+          dinner: ["Liberty Tree Tavern", "Be Our Guest", "Cinderella's Royal Table"]
+        },
+        mustDos: [
+          "TRON Lightcycle / Run",
+          "Seven Dwarfs Mine Train",
+          "Jungle Cruise",
+          "Pirates of the Caribbean",
+          "Haunted Mansion",
+          "Happily Ever After fireworks"
+        ],
+        shows: ["Happily Ever After", "Festival of Fantasy Parade"]
+      },
+      EPCOT: {
+        code: "EPCOT",
+        attractions: [
+          "Guardians of the Galaxy: Cosmic Rewind",
+          "Remy's Ratatouille Adventure",
+          "Frozen Ever After",
+          "Soarin' Around the World",
+          "Test Track",
+          "Spaceship Earth",
+          "Living with the Land",
+          "Journey into Imagination",
+          "World Showcase promenade",
+          "Luminous: The Symphony of Us"
+        ],
+        family: [
+          "The Seas with Nemo & Friends",
+          "Turtle Talk with Crush",
+          "Moana: Journey of Water",
+          "Canada Far and Wide"
+        ],
+        thrill: ["Mission: SPACE", "Test Track"],
+        dining: {
+          breakfast: ["Les Halles Boulangerie", "Sunshine Seasons", "Garden Grill"],
+          lunch: ["Connections Eatery", "Regal Eagle Smokehouse", "La Cantina de San Angel"],
+          dinner: ["Le Cellier Steakhouse", "Rose & Crown", "Via Napoli"]
+        },
+        mustDos: [
+          "Guardians of the Galaxy: Cosmic Rewind",
+          "Remy's Ratatouille Adventure",
+          "Frozen Ever After",
+          "Soarin' Around the World",
+          "Luminous nighttime spectacular"
+        ],
+        shows: ["Luminous: The Symphony of Us"]
+      },
+      "Hollywood Studios": {
+        code: "DHS",
+        attractions: [
+          "Star Wars: Rise of the Resistance",
+          "Millennium Falcon: Smugglers Run",
+          "Mickey & Minnie's Runaway Railway",
+          "Slinky Dog Dash",
+          "Tower of Terror",
+          "Rock 'n' Roller Coaster",
+          "Toy Story Mania",
+          "Alien Swirling Saucers",
+          "Indiana Jones Epic Stunt Spectacular",
+          "Fantasmic!"
+        ],
+        family: [
+          "Frozen Sing-Along Celebration",
+          "Beauty and the Beast Live on Stage",
+          "Muppet*Vision 3D"
+        ],
+        thrill: ["Tower of Terror", "Rock 'n' Roller Coaster", "Slinky Dog Dash"],
+        dining: {
+          breakfast: ["Woody's Lunch Box", "Ronto Roasters", "Hollywood Scoops"],
+          lunch: ["Docking Bay 7", "ABC Commissary", "Sci-Fi Dine-In"],
+          dinner: ["Hollywood Brown Derby", "50's Prime Time Café", "Oga's Cantina (snacks/drinks)"]
+        },
+        mustDos: [
+          "Star Wars: Rise of the Resistance",
+          "Slinky Dog Dash",
+          "Mickey & Minnie's Runaway Railway",
+          "Tower of Terror",
+          "Fantasmic!"
+        ],
+        shows: ["Fantasmic!", "Indiana Jones Epic Stunt Spectacular"]
+      },
+      "Animal Kingdom": {
+        code: "AK",
+        attractions: [
+          "Avatar Flight of Passage",
+          "Na'vi River Journey",
+          "Kilimanjaro Safaris",
+          "Expedition Everest",
+          "Dinosaur",
+          "Festival of the Lion King",
+          "Finding Nemo: The Big Blue...and Beyond!",
+          "Gorilla Falls Exploration Trail",
+          "Maharajah Jungle Trek",
+          "Tree of Life Awakenings"
+        ],
+        family: [
+          "TriceraTop Spin",
+          "The Boneyard",
+          "Wildlife Express Train"
+        ],
+        thrill: ["Expedition Everest", "Avatar Flight of Passage", "Dinosaur"],
+        dining: {
+          breakfast: ["Kusafiri Coffee Shop", "Satu'li Canteen", "Pongu Pongu"],
+          lunch: ["Satu'li Canteen", "Flame Tree Barbecue", "Yak & Yeti"],
+          dinner: ["Tiffins", "Yak & Yeti", "Flame Tree Barbecue"]
+        },
+        mustDos: [
+          "Avatar Flight of Passage",
+          "Kilimanjaro Safaris",
+          "Festival of the Lion King",
+          "Expedition Everest",
+          "Tree of Life Awakenings"
+        ],
+        shows: ["Festival of the Lion King", "Finding Nemo: The Big Blue...and Beyond!"]
+      }
+    };
+
+    const output = document.getElementById("output");
+    const dayPlanning = document.getElementById("dayPlanning");
+
+    const saveKey = "disney_itinerary_builder_v1";
+
+    const formatDate = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+    const getDateRange = (start, end) => {
+      const dates = [];
+      const current = new Date(start);
+      const last = new Date(end);
+      while (current <= last) {
+        dates.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+      return dates;
+    };
+
+    const buildMustDoOptions = (parkName, dayIndex) => {
+      const mustDos = PARKS[parkName]?.mustDos || [];
+      return mustDos.map((item, idx) => {
+        const id = `mustdo-${dayIndex}-${idx}`;
+        return `
+          <label class="checkbox-pill">
+            <input type="checkbox" name="${id}" value="${item}"> ${item}
+          </label>
+        `;
+      }).join("");
+    };
+
+    const renderDayPlanning = () => {
+      dayPlanning.innerHTML = "";
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      if (!start || !end) {
+        dayPlanning.innerHTML = "<p class=\"muted\">Select start and end dates to build daily planning controls.</p>";
+        return;
+      }
+      const dates = getDateRange(start, end);
+      dates.forEach((date, index) => {
+        const dayId = `day-${index}`;
+        const card = document.createElement("details");
+        card.className = "card day-card";
+        card.open = index === 0;
+        card.innerHTML = `
+          <summary>${formatDate(date)} <span class="pill">Day ${index + 1}</span></summary>
+          <div class="grid grid-2">
+            <div>
+              <label>Day type</label>
+              <select id="${dayId}-type">
+                <option>Park Day</option>
+                <option>Rest/Resort Day</option>
+              </select>
+            </div>
+            <div>
+              <label>Park (if Park Day)</label>
+              <select id="${dayId}-park">
+                <option>Magic Kingdom</option>
+                <option>EPCOT</option>
+                <option>Hollywood Studios</option>
+                <option>Animal Kingdom</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Must-do selections (optional)</label>
+            <div class="checkbox-list" id="${dayId}-mustdos">
+              ${buildMustDoOptions("Magic Kingdom", index)}
+            </div>
+          </div>
+          <div>
+            <label>Notes / Confirmed Times</label>
+            <textarea id="${dayId}-notes" placeholder="Paste confirmed showtimes, dining reservations, etc."></textarea>
+          </div>
+        `;
+        dayPlanning.appendChild(card);
+
+        const parkSelect = card.querySelector(`#${dayId}-park`);
+        const mustDoContainer = card.querySelector(`#${dayId}-mustdos`);
+        parkSelect.addEventListener("change", () => {
+          mustDoContainer.innerHTML = buildMustDoOptions(parkSelect.value, index);
+        });
+      });
+    };
+
+    const collectMustDos = (dayIndex) => {
+      const container = document.getElementById(`day-${dayIndex}-mustdos`);
+      if (!container) return [];
+      return Array.from(container.querySelectorAll("input[type='checkbox']:checked")).map((input) => input.value);
+    };
+
+    const selectActivities = (park, thrill) => {
+      const base = [...park.attractions];
+      if (thrill === "Low") {
+        return [...park.family, ...base].slice(0, 8);
+      }
+      if (thrill === "High") {
+        return [...park.thrill, ...base].slice(0, 9);
+      }
+      return base.slice(0, 8);
+    };
+
+    const pickDining = (parkDining, style, meal) => {
+      const options = parkDining[meal] || [];
+      if (style === "Quick Service") {
+        return options.slice(0, 2);
+      }
+      if (style === "Table Service") {
+        return options.slice(-2);
+      }
+      return options.slice(0, 3);
+    };
+
+    const getLightningLaneNote = (parkName) => {
+      const multi = document.getElementById("llMulti").value;
+      const single = document.getElementById("llSingle").value;
+      if (multi === "Yes" || single === "Yes") {
+        return `LL recommended today — ${parkName} has high-demand attractions clustered together.`;
+      }
+      if (multi === "Not sure" || single === "Not sure") {
+        return `Consider LL today if you want extra flexibility in ${parkName}.`;
+      }
+      return "LL not prioritized today based on your preference.";
+    };
+
+    const characterBlock = (level) => {
+      if (level === "Lots") {
+        return [
+          "Character Block: prioritize a meet & greet and arrive early for best wait times.",
+          "Character Block: check the app for pop-up appearances and flexible windows."
+        ];
+      }
+      if (level === "Some") {
+        return ["Character Block: choose 1 meet & greet and arrive early."];
+      }
+      return [];
+    };
+
+    const buildParkDay = (day, prefs) => {
+      const park = PARKS[day.park];
+      const activities = selectActivities(park, prefs.thrill);
+      const mustDos = day.mustDos;
+      const diningLunch = pickDining(park.dining, prefs.dining, "lunch");
+      const diningDinner = pickDining(park.dining, prefs.dining, "dinner");
+      const diningBreakfast = pickDining(park.dining, prefs.dining, "breakfast");
+      const characterNotes = characterBlock(prefs.characters);
+      const middayBreak = prefs.middayBreak;
+
+      const ropeDrop = prefs.pace === "Sleep-in"
+        ? "Morning (late start): arrive after the first rush, head to a lower-wait favorite."
+        : "Morning (rope drop plan): head straight to a headliner before crowds build.";
+
+      const blocks = [
+        { title: "Morning", notes: ropeDrop },
+        { title: "Late Morning", notes: "Ride stack: keep to one land/area to minimize walking." },
+        { title: "Lunch Window", notes: "Refuel and recharge.", dining: diningLunch },
+        { title: "Midday Break Window", notes: middayBreak === "No" ? null : "Return to the resort or find shaded indoor shows for a cool-down." },
+        { title: "Afternoon", notes: "Focus on must-dos and nearby attractions." },
+        { title: "Dinner Window", notes: "Slow down and savor a longer meal.", dining: diningDinner },
+        { title: "Evening", notes: "Wrap with a classic and a nighttime show if available." }
+      ];
+
+      const backup = [
+        "Swap to a show or indoor attraction if weather hits.",
+        "Use a crowd-pleaser with steady capacity if waits spike.",
+        "Pivot to a different land with shorter waits."
+      ];
+
+      return `
+        <h3>${day.label} — ${park.code} Park Day</h3>
+        <p class="notice">${getLightningLaneNote(day.park)}</p>
+        <ul>
+          ${characterNotes.map((note) => `<li>${note}</li>`).join("")}
+          ${prefs.kidHeights ? "<li>Height note: Some attractions have height requirements. Verify height requirements in My Disney Experience.</li>" : ""}
+          <li>Priority flow: ${mustDos.length ? mustDos.join(" • ") : "Keep to one land at a time and ride the biggest headliners early."}</li>
+          <li>Suggested activity flow (6–10): ${activities.join(" • ")}</li>
+        </ul>
+        ${blocks.map((block) => {
+          if (block.title === "Midday Break Window" && middayBreak === "No") {
+            return "";
+          }
+          return `
+            <h4>${block.title}</h4>
+            <ul>
+              <li>${block.notes}</li>
+              ${block.dining ? `<li><strong>${block.title} ideas:</strong> ${block.dining.join(" • ")}. (Suggestions only)</li>` : ""}
+              ${block.title === "Morning" ? (diningBreakfast.length ? `<li><strong>Breakfast ideas:</strong> ${diningBreakfast.join(" • ")}. (Suggestions only)</li>` : "") : ""}
+            </ul>
+          `;
+        }).join("")}
+        <h4>Backup Plan (weather/lines)</h4>
+        <ul>
+          ${backup.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+        <h4>Verify Today in My Disney Experience</h4>
+        <ul>
+          <li>Showtimes (Entertainment tab)</li>
+          <li>Parade/fireworks times</li>
+          <li>Park hours / Early Entry hours</li>
+          <li>Temporary closures/refurbs</li>
+          <li>Wait time patterns (optional note)</li>
+        </ul>
+        ${day.notes ? `<p><strong>Notes / Confirmed Times:</strong> ${day.notes}</p>` : ""}
+      `;
+    };
+
+    const buildRestDay = (day) => {
+      return `
+        <h3>${day.label} — Rest/Resort Day</h3>
+        <ul>
+          <li>Morning: sleep in or enjoy a leisurely resort breakfast.</li>
+          <li>Late Morning: pool time, arcade, or resort hopping.</li>
+          <li>Lunch Window: casual dining at the resort or Disney Springs.</li>
+          <li>Afternoon: recharge, nap, or low-key activities.</li>
+          <li>Dinner Window: relaxed table service or quick service nearby.</li>
+          <li>Evening: stroll the boardwalk or watch a resort movie under the stars.</li>
+        </ul>
+        <h4>Verify Today in My Disney Experience</h4>
+        <ul>
+          <li>Dining hours</li>
+          <li>Transportation status</li>
+          <li>Events or seasonal offerings</li>
+        </ul>
+        ${day.notes ? `<p><strong>Notes / Confirmed Times:</strong> ${day.notes}</p>` : ""}
+      `;
+    };
+
+    const gatherInputs = () => {
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      if (!start || !end) {
+        alert("Please select start and end dates.");
+        return null;
+      }
+
+      const dates = getDateRange(start, end);
+      const days = dates.map((date, index) => {
+        const type = document.getElementById(`day-${index}-type`).value;
+        const park = document.getElementById(`day-${index}-park`).value;
+        const mustDos = collectMustDos(index);
+        const notes = document.getElementById(`day-${index}-notes`).value.trim();
+        return {
+          label: formatDate(date),
+          type,
+          park,
+          mustDos,
+          notes
+        };
+      });
+
+      return {
+        basics: {
+          start,
+          end,
+          adults: document.getElementById("adults").value,
+          kids: document.getElementById("kids").value,
+          kidHeights: document.getElementById("kidHeights").value.trim(),
+          onsite: document.getElementById("onsite").value,
+          earlyEntry: document.getElementById("earlyEntry").value,
+          pace: document.getElementById("pace").value,
+          middayBreak: document.getElementById("middayBreak").value,
+          thrill: document.getElementById("thrill").value,
+          characters: document.getElementById("characters").value,
+          dining: document.getElementById("dining").value,
+          llMulti: document.getElementById("llMulti").value,
+          llSingle: document.getElementById("llSingle").value
+        },
+        diningNotes: document.getElementById("dietary").value.trim(),
+        days
+      };
+    };
+
+    const buildHeaderSummary = (data) => {
+      const basics = data.basics;
+      return `
+        <h2>Trip Snapshot</h2>
+        <ul>
+          <li>Dates: ${basics.start} to ${basics.end}</li>
+          <li>Party: ${basics.adults} adults, ${basics.kids} kids ${basics.kidHeights ? `(heights: ${basics.kidHeights} in.)` : ""}</li>
+          <li>Resort: ${basics.onsite} (Early Entry: ${basics.earlyEntry})</li>
+          <li>Pace: ${basics.pace} • Midday break: ${basics.middayBreak}</li>
+          <li>Thrill tolerance: ${basics.thrill} • Character meets: ${basics.characters}</li>
+          <li>Dining style: ${basics.dining}</li>
+          <li>Lightning Lane: Multi Pass ${basics.llMulti}, Single Pass ${basics.llSingle}</li>
+          ${data.diningNotes ? `<li>Dietary notes: ${data.diningNotes}</li>` : ""}
+        </ul>
+      `;
+    };
+
+    const generateItinerary = () => {
+      const data = gatherInputs();
+      if (!data) return;
+
+      const prefs = {
+        pace: data.basics.pace,
+        middayBreak: data.basics.middayBreak,
+        thrill: data.basics.thrill,
+        characters: data.basics.characters,
+        dining: data.basics.dining,
+        kidHeights: data.basics.kidHeights
+      };
+
+      const daysHtml = data.days.map((day) => {
+        if (day.type === "Rest/Resort Day") {
+          return buildRestDay(day);
+        }
+        return buildParkDay(day, prefs);
+      }).join("");
+
+      output.innerHTML = `
+        ${buildHeaderSummary(data)}
+        ${daysHtml}
+        <p class="notice">Remember: suggestions only. Verify hours, showtimes, and availability in My Disney Experience.</p>
+      `;
+
+      saveItinerary(data);
+    };
+
+    const buildQuickSummary = (data) => {
+      const lines = [];
+      lines.push("Disney World Trip Summary");
+      lines.push(`Dates: ${data.basics.start} to ${data.basics.end}`);
+      lines.push(`Party: ${data.basics.adults} adults, ${data.basics.kids} kids`);
+      lines.push("Daily Plan:");
+      data.days.forEach((day) => {
+        lines.push(`- ${day.label}: ${day.type}${day.type === "Park Day" ? ` (${PARKS[day.park].code})` : ""}`);
+      });
+      lines.push("Notes: Verify showtimes, park hours, and closures in My Disney Experience.");
+      return lines.join("\n");
+    };
+
+    const copySummary = () => {
+      const data = gatherInputs();
+      if (!data) return;
+      const summary = buildQuickSummary(data);
+      navigator.clipboard.writeText(summary).then(() => {
+        alert("Quick summary copied to clipboard!");
+      });
+    };
+
+    const saveItinerary = (data) => {
+      localStorage.setItem(saveKey, JSON.stringify(data));
+    };
+
+    const loadItinerary = (data) => {
+      document.getElementById("startDate").value = data.basics.start;
+      document.getElementById("endDate").value = data.basics.end;
+      document.getElementById("adults").value = data.basics.adults;
+      document.getElementById("kids").value = data.basics.kids;
+      document.getElementById("kidHeights").value = data.basics.kidHeights;
+      document.getElementById("onsite").value = data.basics.onsite;
+      document.getElementById("earlyEntry").value = data.basics.earlyEntry;
+      document.getElementById("pace").value = data.basics.pace;
+      document.getElementById("middayBreak").value = data.basics.middayBreak;
+      document.getElementById("thrill").value = data.basics.thrill;
+      document.getElementById("characters").value = data.basics.characters;
+      document.getElementById("dining").value = data.basics.dining;
+      document.getElementById("llMulti").value = data.basics.llMulti;
+      document.getElementById("llSingle").value = data.basics.llSingle;
+      document.getElementById("dietary").value = data.diningNotes;
+
+      renderDayPlanning();
+      data.days.forEach((day, index) => {
+        const typeEl = document.getElementById(`day-${index}-type`);
+        const parkEl = document.getElementById(`day-${index}-park`);
+        const notesEl = document.getElementById(`day-${index}-notes`);
+        if (typeEl) typeEl.value = day.type;
+        if (parkEl) parkEl.value = day.park;
+        if (parkEl) {
+          const mustDoContainer = document.getElementById(`day-${index}-mustdos`);
+          mustDoContainer.innerHTML = buildMustDoOptions(parkEl.value, index);
+          const mustDoValues = new Set(day.mustDos);
+          mustDoContainer.querySelectorAll("input[type='checkbox']").forEach((input) => {
+            input.checked = mustDoValues.has(input.value);
+          });
+        }
+        if (notesEl) notesEl.value = day.notes;
+      });
+    };
+
+    const loadSaved = () => {
+      const data = localStorage.getItem(saveKey);
+      if (!data) {
+        alert("No saved itinerary found.");
+        return;
+      }
+      loadItinerary(JSON.parse(data));
+      generateItinerary();
+    };
+
+    const loadDemo = () => {
+      const today = new Date();
+      const start = new Date(today);
+      const end = new Date(today);
+      end.setDate(start.getDate() + 3);
+      const demo = {
+        basics: {
+          start: start.toISOString().slice(0, 10),
+          end: end.toISOString().slice(0, 10),
+          adults: 2,
+          kids: 1,
+          kidHeights: "42",
+          onsite: "Yes",
+          earlyEntry: "Yes",
+          pace: "Normal",
+          middayBreak: "Optional",
+          thrill: "Medium",
+          characters: "Some",
+          dining: "Mixed",
+          llMulti: "Not sure",
+          llSingle: "Not sure"
+        },
+        diningNotes: "Vegetarian-friendly options preferred.",
+        days: [
+          { label: formatDate(start), type: "Park Day", park: "Magic Kingdom", mustDos: ["Seven Dwarfs Mine Train", "Happily Ever After fireworks"], notes: "Fireworks reservation added." },
+          { label: formatDate(new Date(start.getTime() + 86400000)), type: "Park Day", park: "EPCOT", mustDos: ["Guardians of the Galaxy: Cosmic Rewind"], notes: "" },
+          { label: formatDate(new Date(start.getTime() + 2 * 86400000)), type: "Rest/Resort Day", park: "Magic Kingdom", mustDos: [], notes: "Pool time + Disney Springs dinner." },
+          { label: formatDate(new Date(start.getTime() + 3 * 86400000)), type: "Park Day", park: "Hollywood Studios", mustDos: ["Fantasmic!"], notes: "" }
+        ]
+      };
+      loadItinerary(demo);
+      generateItinerary();
+    };
+
+    const resetAll = () => {
+      document.querySelectorAll("input, select, textarea").forEach((el) => {
+        if (el.type === "date" || el.type === "text" || el.tagName === "TEXTAREA") {
+          el.value = "";
+        }
+        if (el.type === "number") {
+          el.value = el.id === "adults" ? 2 : 0;
+        }
+      });
+      document.getElementById("pace").value = "Normal";
+      document.getElementById("middayBreak").value = "Optional";
+      document.getElementById("thrill").value = "Medium";
+      document.getElementById("characters").value = "Some";
+      document.getElementById("dining").value = "Mixed";
+      document.getElementById("llMulti").value = "Not sure";
+      document.getElementById("llSingle").value = "Not sure";
+      output.innerHTML = "";
+      dayPlanning.innerHTML = "";
+    };
+
+    document.getElementById("startDate").addEventListener("change", renderDayPlanning);
+    document.getElementById("endDate").addEventListener("change", renderDayPlanning);
+    document.getElementById("generate").addEventListener("click", generateItinerary);
+    document.getElementById("copy").addEventListener("click", copySummary);
+    document.getElementById("print").addEventListener("click", () => window.print());
+    document.getElementById("demo").addEventListener("click", loadDemo);
+    document.getElementById("reset").addEventListener("click", resetAll);
+    document.getElementById("save").addEventListener("click", () => {
+      const data = gatherInputs();
+      if (!data) return;
+      saveItinerary(data);
+      alert("Itinerary saved to your browser.");
+    });
+    document.getElementById("load").addEventListener("click", loadSaved);
+
+    const existing = localStorage.getItem(saveKey);
+    if (existing) {
+      loadItinerary(JSON.parse(existing));
+    }
+  </script>
+</body>
+</html>
