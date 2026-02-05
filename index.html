@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disney World Itinerary Builder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">Travel Agent Toolkit</p>
+        <h1>Disney World Itinerary Builder</h1>
+        <p class="subtitle">
+          Capture client preferences and instantly draft a custom day-by-day plan
+          for their Walt Disney World vacation.
+        </p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2>Client Details</h2>
+        <form id="itinerary-form">
+          <div class="grid">
+            <label>
+              Client name
+              <input type="text" name="clientName" placeholder="e.g., The Johnson Family" required />
+            </label>
+            <label>
+              Trip dates
+              <input type="text" name="tripDates" placeholder="e.g., June 12 - June 18" required />
+            </label>
+            <label>
+              Party size
+              <input type="number" name="partySize" min="1" value="4" required />
+            </label>
+            <label>
+              Pace preference
+              <select name="pace">
+                <option value="relaxed">Relaxed</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="fast">Fast / Rope Drop to Fireworks</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Park days
+            <select name="parkDays">
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+
+          <fieldset>
+            <legend>Client interests</legend>
+            <div class="chips">
+              <label><input type="checkbox" name="interests" value="thrill" checked /> Thrill rides</label>
+              <label><input type="checkbox" name="interests" value="classic" checked /> Classic attractions</label>
+              <label><input type="checkbox" name="interests" value="characters" /> Character meet & greets</label>
+              <label><input type="checkbox" name="interests" value="shows" /> Shows & entertainment</label>
+              <label><input type="checkbox" name="interests" value="food" checked /> Foodie stops</label>
+              <label><input type="checkbox" name="interests" value="kids" /> Little kids</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Must-do attractions / dining</legend>
+            <div class="inline">
+              <input type="text" id="mustDoInput" placeholder="Add a ride, show, or restaurant" />
+              <button type="button" id="addMustDo">Add</button>
+            </div>
+            <ul id="mustDoList" class="tag-list" aria-live="polite"></ul>
+          </fieldset>
+
+          <label>
+            Special notes
+            <textarea
+              name="notes"
+              rows="4"
+              placeholder="Mobility needs, preferred dining times, celebrations, Genie+ plans, etc."
+            ></textarea>
+          </label>
+
+          <button class="primary" type="submit">Build itinerary</button>
+        </form>
+      </section>
+
+      <section class="panel itinerary">
+        <div class="itinerary-header">
+          <h2>Custom Itinerary</h2>
+          <button id="copyBtn" class="ghost" type="button">Copy summary</button>
+        </div>
+        <div id="itineraryOutput" class="itinerary-output">
+          <p class="placeholder">Fill out the form to generate a tailored itinerary.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Tip: Use this draft as a starting point, then layer in dining reservations and
+        lightning lane strategy for each day.
+      </p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
